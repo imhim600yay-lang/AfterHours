@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfterHours</title>
+
+<style>
+:root{
+ --bg:#090711;
+ --panel:#151122;
+ --purple:#9b5cff;
+ --muted:#aaa2bd;
+ --text:#f7f3ff
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px 6%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+ border-bottom:1px solid #29213b;
+ position:sticky;
+ top:0;
+ background:#0c0915ee;
+ backdrop-filter:blur(12px);
+ z-index:5
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:-1px
+}
+.logo span{color:var(--purple)}
+nav{
+ display:flex;
+ gap:18px;
+ flex-wrap:wrap
+}
+nav button,.filter{
+ background:none;
+ border:0;
+ color:var(--muted);
+ font-weight:bold;
+ cursor:pointer;
+ font-size:14px
+}
+nav button:hover,nav button.active{color:white}
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:35px 6%
+}
+.hero{
+ padding:45px 35px;
+ border:1px solid #382451;
+ border-radius:22px;
+ background:radial-gradient(ellipse at top right,#492078,#21132f 45%,#151122 85%);
+ margin-bottom:35px
+}
+.hero small{
+ color:#d3b6ff;
+ font-weight:bold;
+ letter-spacing:3px
+}
+h1{
+ font-size:clamp(38px,7vw,65px);
+ margin:14px 0
+}
+.hero p{
+ color:#d0c7df;
+ max-width:520px;
+ line-height:1.6
+}
+.search{
+ width:100%;
+ padding:16px 18px;
+ border-radius:12px;
+ border:1px solid #382e4d;
+ background:#151122;
+ color:white;
+ font-size:16px;
+ margin:10px 0 25px;
+ outline:none
+}
+.search:focus{border-color:var(--purple)}
+.section-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin:28px 0 15px;
+ gap:12px
+}
+.section-head h2{margin:0}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:17px
+}
+.card{
+ background:var(--panel);
+ border:1px solid #29213b;
+ border-radius:16px;
+ overflow:hidden;
+ transition:.2s
+}
+.card:hover{
+ transform:translateY(-4px);
+ border-color:#8050bb
+}
+.art{
+ height:125px;
+ display:grid;
+ place-items:center;
+ font-size:52px;
+ background:linear-gradient(135deg,#25153c,#49306b)
+}
+.card-content{padding:15px}
+.card h3{margin:0 0 7px}
+.card p{
+ font-size:13px;
+ color:var(--muted);
+ min-height:30px;
+ line-height:1.5
+}
+.actions{display:flex;gap:8px}
+.play,.fav{
+ border:0;
+ border-radius:9px;
+ padding:10px 13px;
+ cursor:pointer;
+ font-weight:bold
+}
+.play{
+ background:var(--purple);
+ color:white;
+ flex:1;
+ text-align:center;
+ text-decoration:none
+}
+.fav{
+ background:#2a2239;
+ color:white
+}
+.tag{
+ font-size:11px;
+ color:#c8a9ff;
+ text-transform:uppercase;
+ letter-spacing:1px
+}
+.page{display:none}
+.page.active{display:block}
+
+#retroScreen,#gameScreen{
+ display:none;
+ background:#151122;
+ border:1px solid #382451;
+ border-radius:18px;
+ padding:18px;
+ margin:25px 0
+}
+#retroScreen.show,#gameScreen.show{display:block}
+
+.gamebar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap
+}
+#retroFrame,#gameFrame{
+ width:100%;
+ height:min(75vh,750px);
+ border:0;
+ border-radius:12px;
+ background:#000
+}
+.movie-note{
+ background:#151122;
+ padding:18px;
+ border-radius:14px;
+ color:#c9c1d6;
+ line-height:1.6
+}
+footer{
+ text-align:center;
+ color:#776e89;
+ padding:35px;
+ font-size:12px
+}
+a{color:#c6a5ff}
+button:focus-visible,a:focus-visible{
+ outline:2px solid #c6a5ff;
+ outline-offset:3px
+}
+.empty{
+ color:var(--muted);
+ padding:20px 0
+}
+@media(max-width:600px){
+ header{
+  align-items:flex-start;
+  flex-direction:column
+ }
+ .hero{padding:30px 22px}
+ nav{gap:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">AFTER<span>HOURS</span></div>
+ <nav>
+  <button class="active" data-page="home">Home</button>
+  <button data-page="games">Games</button>
+  <button data-page="movies">Movies</button>
+  <button data-page="favorites">Favorites</button>
+ </nav>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <small>YOUR AFTER-SCHOOL ARCADE</small>
+  <h1>Play beyond<br>the ordinary.</h1>
+  <p>Discover recognizable games, jump into Retro Bowl, and find something good to watch.</p>
+  <button class="play" onclick="showPage('games')">Explore games →</button>
+ </div>
+
+ <input class="search" id="searchHome" placeholder="Search games and movies...">
+
+ <div class="section-head">
+  <h2>Featured games</h2>
+ </div>
+
+ <div class="grid" id="featured"></div>
+</section>
+
+<section id="games" class="page">
+ <div class="section-head">
+  <h2>Games</h2>
+  <span class="tag">THE ARCADE</span>
+ </div>
+
+ <input class="search" id="searchGames" placeholder="Find a game...">
+
+ <div class="grid" id="gameGrid"></div>
+
+ <!-- RETRO BOWL -->
+ <div id="retroScreen">
+  <div class="gamebar">
+   <h2>🏈 Retro Bowl</h2>
+   <button class="fav" onclick="closeRetro()">✕ Close</button>
+  </div>
+
+  <p style="color:var(--muted)">Play Retro Bowl right here in AfterHours.</p>
+
+  <iframe
+   id="retroFrame"
+   src="about:blank"
+   title="Retro Bowl"
+   allowfullscreen>
+  </iframe>
+ </div>
+
+ <!-- MOTO X3M -->
+ <div id="gameScreen">
+  <div class="gamebar">
+   <h2>🏍️ Moto X3M</h2>
+   <button class="fav" onclick="closeGame()">✕ Close</button>
+  </div>
+
+  <p style="color:var(--muted)">Play Moto X3M right here in AfterHours.</p>
+
+  <iframe
+   id="gameFrame"
+   src="about:blank"
+   title="Moto X3M"
+   allowfullscreen>
+  </iframe>
+ </div>
+
+</section>
+
+<section id="movies" class="page">
+ <div class="section-head">
+  <h2>Movie night 🎬</h2>
+ </div>
+
+ <p class="movie-note">
+  Find movies through legitimate streaming services and public-domain collections.
+  Availability depends on your region and the service.
+  AfterHours doesn't host or rebroadcast movies.
+ </p>
+
+ <div class="grid" style="margin-top:20px" id="movieGrid"></div>
+</section>
+
+<section id="favorites" class="page">
+ <div class="section-head">
+  <h2>Your favorites ❤️</h2>
+ </div>
+
+ <div class="grid" id="favoriteGrid"></div>
+</section>
+
+</main>
+
+<footer>AFTERHOURS · Made for the love of games.</footer>
+
+<script>
+"use strict";
+
+const games = [
+ {
+  id:"retro",
+  name:"Retro Bowl",
+  desc:"Build your football team and lead it to victory.",
+  emoji:"🏈",
+  type:"Sports",
+  internal:true,
+  url:""
+ },
+ {
+  id:"subway",
+  name:"Subway Surfers",
+  desc:"The classic endless running game.",
+  emoji:"🚇",
+  type:"Arcade",
+  url:"https://subwaysurfers.com/"
+ },
+ {
+  id:"moto",
+  name:"Moto X3M",
+  desc:"Motorbike stunts and challenging tracks.",
+  emoji:"🏍️",
+  type:"Racing",
+  internal:true,
+  url:""
+ },
+ {
+  id:"slope",
+  name:"Slope",
+  desc:"Race down a fast 3D neon track.",
+  emoji:"🟣",
+  type:"Arcade",
+  url:"https://www.y8.com/"
+ },
+ {
+  id:"cookie",
+  name:"Cookie Clicker",
+  desc:"The original cookie-clicking idle game.",
+  emoji:"🍪",
+  type:"Casual",
+  url:"https://orteil.dashnet.org/cookieclicker/"
+ },
+ {
+  id:"basketball",
+  name:"Basketball Stars",
+  desc:"Take on basketball challenges.",
+  emoji:"🏀",
+  type:"Sports",
+  url:"https://www.miniclip.com/"
+ }
+];
+
+const movies = [
+ {
+  name:"JustWatch",
+  desc:"Find where movies are streaming.",
+  emoji:"🍿",
+  url:"https://www.justwatch.com/"
+ },
+ {
+  name:"Tubi",
+  desc:"Free movies and TV with ads.",
+  emoji:"📺",
+  url:"https://tubitv.com/"
+ },
+ {
+  name:"Pluto TV",
+  desc:"Free live channels and on-demand shows.",
+  emoji:"🎞️",
+  url:"https://pluto.tv/"
+ },
+ {
+  name:"Internet Archive",
+  desc:"Explore films in its public collection.",
+  emoji:"🏛️",
+  url:"https://archive.org/details/movies"
+ }
+];
+
+const motoUrl =
+ "https://script.google.com/macros/s/AKfycbw7_zG02ZMXnPSdwCx0CcmN8eX_0Bk3715TSP-Eglb1DyVhp7RxShuXq4qJ8Q2s7cnW/exec";
+
+let favorites=[];
+
+try{
+ const saved=JSON.parse(localStorage.getItem("ah-favs")||"[]");
+ if(Array.isArray(saved))favorites=saved;
+}catch{}
+
+function saveFavorites(){
+ try{
+  localStorage.setItem("ah-favs",JSON.stringify(favorites));
+ }catch{}
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+
+ if(id==="favorites")renderFavorites();
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+function gameCard(g){
+ const favorite=favorites.includes(g.id);
+
+ return `
+ <article class="card">
+  <div class="art">${g.emoji}</div>
+
+  <div class="card-content">
+   <span class="tag">${g.type}</span>
+   <h3>${g.name}</h3>
+   <p>${g.desc}</p>
+
+   <div class="actions">
+    <button class="play" data-action="play" data-id="${g.id}">
+     ${g.internal?"Play here":"Open game ↗"}
+    </button>
+
+    <button class="fav" data-action="favorite" data-id="${g.id}" aria-label="Toggle favorite">
+     ${favorite?"♥":"♡"}
+    </button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function movieCard(m){
+ return `
+ <article class="card">
+  <div class="art">${m.emoji}</div>
+
+  <div class="card-content">
+   <h3>${m.name}</h3>
+   <p>${m.desc}</p>
+   <a href="${m.url}" target="_blank" rel="noopener">Visit website ↗</a>
+  </div>
+ </article>`;
+}
+
+function renderGames(q=""){
+ const filtered=games.filter(g=>
+  g.name.toLowerCase().includes(q.toLowerCase())
+ );
+
+ document.getElementById("gameGrid").innerHTML=
+  filtered.length
+   ?filtered.map(gameCard).join("")
+   :"<p class='empty'>No games found.</p>";
+}
+
+function renderFavorites(){
+ const filtered=games.filter(g=>favorites.includes(g.id));
+
+ document.getElementById("favoriteGrid").innerHTML=
+  filtered.length
+   ?filtered.map(gameCard).join("")
+   :"<p class='empty'>No favorites yet. Hit ♡ on a game to save it.</p>";
+}
+
+function renderAll(){
+ document.getElementById("featured").innerHTML=
+  games.slice(0,3).map(gameCard).join("");
+
+ document.getElementById("movieGrid").innerHTML=
+  movies.map(movieCard).join("");
+
+ renderGames(document.getElementById("searchGames").value);
+ renderFavorites();
+}
+
+function toggleFavorite(id){
+ favorites=favorites.includes(id)
+  ?favorites.filter(x=>x!==id)
+  :[...favorites,id];
+
+ saveFavorites();
+ renderAll();
+}
+
+/* RETRO BOWL */
+function openRetro(){
+ closeGame();
+ showPage("games");
+
+ const screen=document.getElementById("retroScreen");
+ const frame=document.getElementById("retroFrame");
+
+ screen.classList.add("show");
+
+ if(frame.getAttribute("src")==="about:blank"){
+  frame.src="./retrobowl.html";
+ }
+
+ screen.scrollIntoView({behavior:"smooth"});
+}
+
+function closeRetro(){
+ document.getElementById("retroFrame").src="about:blank";
+ document.getElementById("retroScreen").classList.remove("show");
+}
+
+/* MOTO X3M */
+function openGame(){
+ closeRetro();
+ showPage("games");
+
+ const screen=document.getElementById("gameScreen");
+ const frame=document.getElementById("gameFrame");
+
+ screen.classList.add("show");
+
+ if(frame.getAttribute("src")==="about:blank"){
+  frame.src=motoUrl;
+ }
+
+ screen.scrollIntoView({behavior:"smooth"});
+}
+
+function closeGame(){
+ document.getElementById("gameFrame").src="about:blank";
+ document.getElementById("gameScreen").classList.remove("show");
+}
+
+/* GAME BUTTONS */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-action]");
+ if(!b)return;
+
+ const g=games.find(x=>x.id===b.dataset.id);
+ if(!g)return;
+
+ if(b.dataset.action==="favorite"){
+  toggleFavorite(g.id);
+ }
+
+ if(b.dataset.action==="play"){
+  if(g.id==="retro"){
+   openRetro();
+  }else if(g.id==="moto"){
+   openGame();
+  }else{
+   window.open(g.url,"_blank","noopener");
+  }
+ }
+});
+
+function search(q){
+ showPage("games");
+ document.getElementById("searchGames").value=q;
+ renderGames(q);
+}
+
+document.getElementById("searchHome").addEventListener("input",e=>{
+ search(e.target.value);
+});
+
+document.getElementById("searchGames").addEventListener("input",e=>{
+ renderGames(e.target.value);
+});
+
+renderAll();
+
+</script>
+
+</body>
+</html>
